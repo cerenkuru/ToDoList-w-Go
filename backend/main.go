@@ -12,15 +12,13 @@ import (
 	"gorm.io/gorm"
 )
 
-// fiber net.Listen("tcp", ":3000")  // portu aç gibi işlemleri halleder
-
 type Todo struct {
 	ID        uint   `json:"id" gorm:"primaryKey"`
 	Title     string `json:"title"`
 	Completed bool   `json:"completed" gorm:"default:false"`
 }
 
-var DB *gorm.DB // db bağlantısını kurduk
+var DB *gorm.DB
 
 func connectDB() {
 	err := godotenv.Load()
@@ -28,7 +26,7 @@ func connectDB() {
 		log.Fatal(".env dosyası yüklenemedi")
 	}
 
-	dsn := fmt.Sprintf(
+	connectionString := fmt.Sprintf(
 		"host=%s port=%s user=%s password=%s dbname=%s sslmode=disable",
 		os.Getenv("DB_HOST"),
 		os.Getenv("DB_PORT"),
@@ -37,7 +35,7 @@ func connectDB() {
 		os.Getenv("DB_NAME"),
 	)
 
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	db, err := gorm.Open(postgres.Open(connectionString), &gorm.Config{})
 	if err != nil {
 		log.Fatal("Veritabanına bağlanılamadı:", err)
 	}
